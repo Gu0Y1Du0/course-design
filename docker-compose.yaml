@@ -1,0 +1,49 @@
+# docker-compose.yaml — 基础设施配置（本地参考，不实际运行）
+#
+# ⚠️ 注意：本项目不计划在个人电脑上运行 Kafka/PostgreSQL。
+# 此文件仅作为架构参考和文档用途，保留完整服务定义供答辩展示。
+# 本地开发使用 SQLite 替代 PostgreSQL，Kafka/Flink 通过课程实训平台运行。
+#
+# 镜像: Apache 官方镜像（非 bitnami）
+# Kafka 3.6 使用 KRaft 模式，无需 Zookeeper
+
+services:
+  # ========== Kafka (KRaft 模式，无需 Zookeeper) ==========
+  kafka:
+    image: apache/kafka:3.7.0
+    container_name: course-kafka
+    environment:
+      # KRaft 模式配置
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      # 监听地址
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      # 自动创建 topic（开发便利）
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    ports:
+      - "9092:9092"
+    volumes:
+      - kafka_data:/tmp/kraft-combined-logs
+
+  # ========== PostgreSQL ==========
+  postgres:
+    image: postgres:16-alpine
+    container_name: course-postgres
+    environment:
+      POSTGRES_USER: ecommerce
+      POSTGRES_PASSWORD: ecommerce123
+      POSTGRES_DB: ecommerce_realtime
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init_db.sql:/docker-entrypoint-initdb.d/init.sql
+
+volumes:
+  kafka_data:
+  postgres_data:
