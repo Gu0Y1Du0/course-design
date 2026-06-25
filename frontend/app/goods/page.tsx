@@ -18,7 +18,7 @@ export default function GoodsPage() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-xl font-bold">🛒 商品分析</h2>
+      <h2 className="text-xl font-bold">商品分析</h2>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <RankingTable

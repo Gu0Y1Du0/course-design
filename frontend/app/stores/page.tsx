@@ -18,7 +18,7 @@ export default function StoresPage() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-xl font-bold">🏪 门店分析</h2>
+      <h2 className="text-xl font-bold">门店分析</h2>
 
       <BarChart
         title="门店当日销售额"
@@ -42,8 +42,8 @@ export default function StoresPage() {
         <RankingTable
           title="门店销售额 Top10"
           data={(data?.store_sale_ranking ?? []).map((r) => ({
-            ...r,
-            total_sale: `¥${Number(r.total_sale).toFixed(0)}`,
+            store_id: r.store_id,
+            total_sale: `¥${r.total_sale.toFixed(0)}`,
           }))}
           columns={[
             { key: "store_id", label: "门店编号" },

@@ -177,25 +177,24 @@ async def get_behavior_stats(
 @router.get("/conversion-rates")
 async def get_conversion_rates(
     date: str = Query(default=None),
+    limit: int = Query(default=30, ge=1, le=365),
     db: AsyncSession = Depends(get_db),
 ):
-    """获取转化率（购买/加购/收藏）"""
+    """获取转化率趋势（最近 N 天，或指定日期）"""
     if date:
-        stmt = (
-            select(ConversionRates)
-            .where(ConversionRates.datetime == date)
-        )
+        stmt = select(ConversionRates).where(ConversionRates.datetime == date)
     else:
         stmt = (
             select(ConversionRates)
             .order_by(desc(ConversionRates.datetime))
-            .limit(1)
+            .limit(limit)
         )
     result = await db.execute(stmt)
-    row = result.scalars().first()
-    if row:
-        return ok(ConversionRatesOut.model_validate(row).model_dump())
-    return ok(None)
+    if date:
+        row = result.scalars().first()
+        return ok(ConversionRatesOut.model_validate(row).model_dump() if row else None)
+    rows = result.scalars().all()
+    return ok([ConversionRatesOut.model_validate(r).model_dump() for r in reversed(rows)])
 
 
 # ════════════════════════════════════════════════
@@ -206,25 +205,24 @@ async def get_conversion_rates(
 @router.get("/avg-order-value")
 async def get_avg_order_value(
     date: str = Query(default=None),
+    limit: int = Query(default=30, ge=1, le=365),
     db: AsyncSession = Depends(get_db),
 ):
-    """获取客单价"""
+    """获取客单价趋势（最近 N 天，或指定日期）"""
     if date:
-        stmt = (
-            select(AvgOrderValue)
-            .where(AvgOrderValue.datetime == date)
-        )
+        stmt = select(AvgOrderValue).where(AvgOrderValue.datetime == date)
     else:
         stmt = (
             select(AvgOrderValue)
             .order_by(desc(AvgOrderValue.datetime))
-            .limit(1)
+            .limit(limit)
         )
     result = await db.execute(stmt)
-    row = result.scalars().first()
-    if row:
-        return ok(AvgOrderValueOut.model_validate(row).model_dump())
-    return ok(None)
+    if date:
+        row = result.scalars().first()
+        return ok(AvgOrderValueOut.model_validate(row).model_dump() if row else None)
+    rows = result.scalars().all()
+    return ok([AvgOrderValueOut.model_validate(r).model_dump() for r in reversed(rows)])
 
 
 # ════════════════════════════════════════════════
@@ -334,17 +332,15 @@ async def get_dashboard(
     result = await db.execute(stmt)
     behavior = [BehaviorStatOut.model_validate(r).model_dump() for r in result.scalars().all()]
 
-    # 转化率（最新一条）
-    stmt = select(ConversionRates).order_by(desc(ConversionRates.datetime)).limit(1)
+    # 转化率趋势（最近 30 天）
+    stmt = select(ConversionRates).order_by(desc(ConversionRates.datetime)).limit(30)
     result = await db.execute(stmt)
-    conversion_row = result.scalars().first()
-    conversion = ConversionRatesOut.model_validate(conversion_row).model_dump() if conversion_row else None
+    conversion_trend = [ConversionRatesOut.model_validate(r).model_dump() for r in reversed(result.scalars().all())]
 
-    # 客单价（最新一条）
-    stmt = select(AvgOrderValue).order_by(desc(AvgOrderValue.datetime)).limit(1)
+    # 客单价趋势（最近 30 天）
+    stmt = select(AvgOrderValue).order_by(desc(AvgOrderValue.datetime)).limit(30)
     result = await db.execute(stmt)
-    avg_row = result.scalars().first()
-    avg_value = AvgOrderValueOut.model_validate(avg_row).model_dump() if avg_row else None
+    avg_trend = [AvgOrderValueOut.model_validate(r).model_dump() for r in reversed(result.scalars().all())]
 
     # 门店访问排行
     subq = select(func.max(StoreVisitRanking.datetime)).scalar_subquery()
@@ -370,8 +366,8 @@ async def get_dashboard(
         store_sale_today=store_today,
         goods_ranking=goods_rank,
         behavior_stats=behavior,
-        conversion_rates=conversion,
-        avg_order_value=avg_value,
+        conversion_rates_trend=conversion_trend,
+        avg_order_value_trend=avg_trend,
         store_visit_ranking=store_visits,
         store_sale_ranking=store_sales,
         goods_sale_ranking=goods_sales,

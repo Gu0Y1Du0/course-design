@@ -10,11 +10,11 @@ import { usePathname } from "next/navigation";
 import { useDashboardStore } from "@/stores/dashboardStore";
 
 const NAV_ITEMS = [
-  { href: "/", label: "总览", icon: "📊" },
-  { href: "/traffic", label: "流量分析", icon: "👤" },
-  { href: "/sales", label: "销售分析", icon: "💰" },
-  { href: "/goods", label: "商品排行", icon: "🛒" },
-  { href: "/stores", label: "门店排行", icon: "🏪" },
+  { href: "/", label: "总览", icon: "" },
+  { href: "/traffic", label: "流量分析", icon: "" },
+  { href: "/sales", label: "销售分析", icon: "" },
+  { href: "/goods", label: "商品排行", icon: "" },
+  { href: "/stores", label: "门店排行", icon: "" },
 ];
 
 export function Sidebar() {
@@ -25,9 +25,7 @@ export function Sidebar() {
     <aside className="fixed left-0 top-0 flex h-screen w-52 flex-col border-r bg-white shadow-sm">
       {/* Logo / Title */}
       <div className="border-b px-4 py-5">
-        <h1 className="text-sm font-bold leading-tight">
-          电商实时分析
-        </h1>
+        <h1 className="text-sm font-bold leading-tight">电商实时分析</h1>
         <p className="mt-0.5 text-xs text-gray-400">Flink Pipeline</p>
       </div>
 
@@ -60,9 +58,7 @@ export function Sidebar() {
               sseConnected ? "bg-green-500" : "bg-red-400"
             }`}
           />
-          <span className="text-gray-400">
-            {sseConnected ? "实时连接" : "已断开"}
-          </span>
+          <span className="text-gray-400">{sseConnected ? "实时连接" : "已断开"}</span>
         </div>
       </div>
     </aside>
