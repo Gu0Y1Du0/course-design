@@ -29,7 +29,7 @@ class ApiResponse(BaseModel, Generic[T]):
 
 class VisitCountOut(BaseModel):
     datetime: str
-    visitcount: float
+    visitcount: int
 
     model_config = {"from_attributes": True}
 
@@ -69,6 +69,7 @@ class BehaviorStatOut(BaseModel):
 
 
 class ConversionRatesOut(BaseModel):
+    datetime: str
     purchase_rate: float
     cart_rate: float
     fav_rate: float
@@ -115,8 +116,8 @@ class DashboardOut(BaseModel):
     store_sale_today: list[StoreSaleOut] = []
     goods_ranking: list[GoodsRankingOut] = []
     behavior_stats: list[BehaviorStatOut] = []
-    conversion_rates: ConversionRatesOut | None = None
-    avg_order_value: AvgOrderValueOut | None = None
+    conversion_rates_trend: list[ConversionRatesOut] = []
+    avg_order_value_trend: list[AvgOrderValueOut] = []
     store_visit_ranking: list[StoreVisitRankingOut] = []
     store_sale_ranking: list[StoreSaleRankingOut] = []
     goods_sale_ranking: list[GoodsSaleRankingOut] = []

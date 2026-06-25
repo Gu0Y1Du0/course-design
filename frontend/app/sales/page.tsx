@@ -18,23 +18,35 @@ export default function SalesPage() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-xl font-bold">💰 销售分析</h2>
+      <h2 className="text-xl font-bold">销售分析</h2>
 
       {/* 转化率 KPI */}
       <div className="grid grid-cols-3 gap-4">
         <MetricsCard
           title="购买转化率"
-          value={data?.conversion_rates ? `${(data.conversion_rates.purchase_rate * 100).toFixed(1)}%` : "--"}
+          value={
+            data?.conversion_rates_trend?.length
+              ? `${(data.conversion_rates_trend.at(-1)!.purchase_rate * 100).toFixed(1)}%`
+              : "--"
+          }
           loading={loading}
         />
         <MetricsCard
           title="加购转化率"
-          value={data?.conversion_rates ? `${(data.conversion_rates.cart_rate * 100).toFixed(1)}%` : "--"}
+          value={
+            data?.conversion_rates_trend?.length
+              ? `${(data.conversion_rates_trend.at(-1)!.cart_rate * 100).toFixed(1)}%`
+              : "--"
+          }
           loading={loading}
         />
         <MetricsCard
           title="收藏转化率"
-          value={data?.conversion_rates ? `${(data.conversion_rates.fav_rate * 100).toFixed(1)}%` : "--"}
+          value={
+            data?.conversion_rates_trend?.length
+              ? `${(data.conversion_rates_trend.at(-1)!.fav_rate * 100).toFixed(1)}%`
+              : "--"
+          }
           loading={loading}
         />
       </div>
@@ -50,7 +62,7 @@ export default function SalesPage() {
 
       <LineChart
         title="客单价趋势"
-        data={data?.avg_order_value ? [data.avg_order_value] : []}
+        data={data?.avg_order_value_trend ?? []}
         xKey="datetime"
         yKey="avg_value"
         yName="客单价(元)"

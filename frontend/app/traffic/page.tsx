@@ -9,7 +9,11 @@ import { RankingTable } from "@/components/RankingTable";
 import { useDashboardStore } from "@/stores/dashboardStore";
 
 const B_LABELS: Record<string, string> = {
-  pv: "浏览", buy: "购买", cart: "加购", fav: "收藏", scan: "扫码",
+  pv: "浏览",
+  buy: "购买",
+  cart: "加购",
+  fav: "收藏",
+  scan: "扫码",
 };
 
 export default function TrafficPage() {
@@ -25,7 +29,7 @@ export default function TrafficPage() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-xl font-bold">👤 流量分析</h2>
+      <h2 className="text-xl font-bold">流量分析</h2>
 
       <LineChart
         title="每日访问量趋势"

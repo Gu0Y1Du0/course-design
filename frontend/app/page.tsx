@@ -10,7 +10,11 @@ import { PieChart } from "@/components/PieChart";
 import { useDashboardStore } from "@/stores/dashboardStore";
 
 const B_LABELS: Record<string, string> = {
-  pv: "浏览", buy: "购买", cart: "加购", fav: "收藏", scan: "扫码",
+  pv: "浏览",
+  buy: "购买",
+  cart: "加购",
+  fav: "收藏",
+  scan: "扫码",
 };
 
 export default function OverviewPage() {
@@ -24,16 +28,16 @@ export default function OverviewPage() {
 
   const latestVisit = data?.visit_count_trend?.at(-1)?.visitcount ?? "--";
   const latestSale = data?.sale_volume_trend?.at(-1)?.salevolume ?? "--";
-  const purchaseRate = data?.conversion_rates
-    ? `${(data.conversion_rates.purchase_rate * 100).toFixed(1)}%`
+  const purchaseRate = data?.conversion_rates_trend?.length
+    ? `${(data.conversion_rates_trend.at(-1)!.purchase_rate * 100).toFixed(1)}%`
     : "--";
-  const avgValue = data?.avg_order_value
-    ? `¥${data.avg_order_value.avg_value.toFixed(0)}`
+  const avgValue = data?.avg_order_value_trend?.length
+    ? `¥${data.avg_order_value_trend.at(-1)!.avg_value.toFixed(0)}`
     : "--";
 
   return (
     <div className="space-y-6">
-      <h2 className="text-xl font-bold">📊 仪表盘总览</h2>
+      <h2 className="text-xl font-bold">仪表盘总览</h2>
 
       {/* KPI */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

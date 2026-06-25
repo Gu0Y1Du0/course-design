@@ -36,14 +36,18 @@ export interface GoodsSaleRanking {
   total_sale: number;
 }
 
-export interface StoreRanking {
+export interface StoreVisitRanking {
   store_id: string;
-  visit_count?: number;
-  total_sale?: number;
-  sale?: number;
+  visit_count: number;
+}
+
+export interface StoreSaleRanking {
+  store_id: string;
+  total_sale: number;
 }
 
 export interface ConversionRates {
+  datetime: string;
   purchase_rate: number;
   cart_rate: number;
   fav_rate: number;
@@ -66,10 +70,10 @@ export interface DashboardData {
   store_sale_today: StoreSaleToday[];
   goods_ranking: GoodsRanking[];
   behavior_stats: BehaviorStat[];
-  conversion_rates: ConversionRates | null;
-  avg_order_value: AvgOrderValue | null;
-  store_visit_ranking: StoreRanking[];
-  store_sale_ranking: StoreRanking[];
+  conversion_rates_trend: ConversionRates[];
+  avg_order_value_trend: AvgOrderValue[];
+  store_visit_ranking: StoreVisitRanking[];
+  store_sale_ranking: StoreSaleRanking[];
   goods_sale_ranking: GoodsSaleRanking[];
 }
 
@@ -91,8 +95,8 @@ const EMPTY_DATA: DashboardData = {
   store_sale_today: [],
   goods_ranking: [],
   behavior_stats: [],
-  conversion_rates: null,
-  avg_order_value: null,
+  conversion_rates_trend: [],
+  avg_order_value_trend: [],
   store_visit_ranking: [],
   store_sale_ranking: [],
   goods_sale_ranking: [],
